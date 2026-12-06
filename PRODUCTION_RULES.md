@@ -1,9 +1,13 @@
-# Production standards
+# Ancient Wisdom — premium production requirements
 
-- Landscape 1920×1080 and 3840×2160 deliverables from the same approved edit; prefer native 4K sources. Disclose any upscaling.
-- At least ten distinct fresh moving-video sources actually used, aim for twenty or more. Real moving footage or clearly identified reconstruction should dominate each chapter. No repeated loops or slides to pad runtime.
-- At least 180 seconds of visual storytelling between the end of one full-screen reading and the beginning of the next. Only occasional accurate readings, golden highlighting timed to spoken words. Brief labels and captions are exempt.
-- Distribute genuine qualified expert interviews, preserving original voices and context. Verify commercial reuse permission and attribution. No fabricated interviews.
-- Change meaningful shots about every 3–5 seconds as appropriate, not rigidly during interviews. Keep audio intelligible and edit rhythm natural.
-- Inspect all chapters and transitions, check decoding, duration, dimensions, continuous audio, credits and source usage before delivery. Automated gate is a first check only.
-- Preserve approved introductions and existing recordings in private storage. No publishing without approval. No paid API calls or billing upgrades by the software.
+Read config/ancient_wisdom_premium.json as the current machine-readable baseline. The owner's private master brief and project data remain in Google Drive.
+
+- Target 27–32 minutes; quality and substantive reporting take priority over runtime. Preserve originals and separate remaster versions.
+- Exclude the standard intro and ending from screen-time calculations. Actual body footage 70–80% authentic (75% preferred), 15% animated photographs/illustrations, 9% graphics, about 1% clearly disclosed synthetic video. Do not classify pan/zoom, rendered reconstructions or AI video as authentic. Minimum ten distinct fresh original video sources, target twenty or more; this is not sufficient by itself.
+- 15–30s episode-specific hook followed by the exact approved 45s intro once. Preserve all intro audio and visual design, check source hash. 180 seconds between full-screen reading blocks; synchronise golden marker with final narration.
+- Target 2–4 relevant authentic professional sources. Verify original statements, context, credentials, commercial-use rights and source credits. Use documented research narration when suitable interviews are unavailable.
+- Use real archives first, native 4K where possible, preserve lower-resolution essential archives. Brief 3–5s dynamic shots / 5–10s slower explanations; do not pad.
+- Daniel voice, reuse approved recordings, generate only corrected/new passages after approval. No automatic paid API calls. Proposed $3–5 per film is not authorisation. Track actual costs and approvals.
+- 4K UHD H.264 MP4 AAC stereo 48kHz final; 720/1080 preview and full-length 1080p only as needed. Disclose upscaling. Never claim final release based on a technical check.
+- Keep private media, credentials, timeline data and final films in Drive or authorised storage, not public Git. Content-hashed shot/chapter caches; retry only failures. GitHub Actions for bounded software tests only; production in authorised external compute.
+- Never publish automatically. Require user approval of the pilot before the batch. Five 65–90s vertical Shorts only when requested.
