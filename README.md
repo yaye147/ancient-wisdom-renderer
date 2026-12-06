@@ -2,9 +2,11 @@
 
 A network-capable development environment for editing documentaries with FFmpeg. This repository contains code only; keep private media, manifests, credentials and exports outside Git.
 
-## Start in Codespaces
+## Open the configured development workspace
 
-1. Open Code → Codespaces → Create codespace. Check your included compute allowance first.
+[![Open in GitHub Codespaces](https://github.com/codespaces/badge.svg)](https://codespaces.new/yaye147/ancient-wisdom-renderer?quickstart=1)
+
+1. Use the link to create or resume your own Codespace. Check the included compute allowance first. Use Codespaces only to develop and test the renderer; run production workloads in a suitable authorised editing environment.
 2. The dev container installs Python 3, FFmpeg and fonts. Run `python worker.py --help` and `python worker.py self-test`.
 3. Copy your private project source manifest into `private/sources.json`. Run `python worker.py ingest private/sources.json`.
 4. Prepare an ordered edit timeline in `private/timeline.json`, using the schema in `examples/timeline.json`. Render only after actual source media, rights, and expert excerpts have been checked.
@@ -14,4 +16,4 @@ A network-capable development environment for editing documentaries with FFmpeg.
 
 Moving footage first. At least ten distinct fresh moving-video sources, aiming for 20+; no slide-dominated chapters. At least 180 seconds of other visual storytelling between full-screen reading blocks. Preserve genuine interview voices, original narration, source credits and synchronised golden reading animations. No automated publication. Technical validation is not the same as editorial approval.
 
-This is a development tool, not an unattended render farm. GitHub Actions, if configured, are only for small synthetic software tests, not documentary production. Stop Codespaces when idle and check account limits before long renders.
+This is a development tool, not an unattended render farm. GitHub Actions, if configured, are only for small synthetic software tests, not documentary production. Stop Codespaces when idle. Keep production footage and credentials in private storage and use an authorised production environment for long-form renders.
