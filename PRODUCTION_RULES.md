@@ -11,3 +11,7 @@ Read config/ancient_wisdom_premium.json as the current machine-readable baseline
 - 4K UHD H.264 MP4 AAC stereo 48kHz final; 720/1080 preview and full-length 1080p only as needed. Disclose upscaling. Never claim final release based on a technical check.
 - Keep private media, credentials, timeline data and final films in Drive or authorised storage, not public Git. Content-hashed shot/chapter caches; retry only failures. GitHub Actions for bounded software tests only; production in authorised external compute.
 - Never publish automatically. Require user approval of the pilot before the batch. Five 65–90s vertical Shorts only when requested.
+
+## Clip-ready long-form edits
+
+Plan at least five (target eight) self-contained 65–90-second passages in each full film, with a clear hook, enough context and a satisfying payoff. Record exact in/out timecodes only after the final audio/edit is locked; include vertical reframe cues, verified transcript/SRT, rights and clean audio stems. Keep important subjects and graphics recoverable in 9:16 without compromising 16:9 composition. Repurpose to Instagram Reels, Facebook Reels, TikTok and YouTube Shorts using existing assets; use a platform-appropriate pointer to the full documentary. Do not bake an intro into each short or add paid footage, render or publish clips automatically without the owner's request and relevant approval.
