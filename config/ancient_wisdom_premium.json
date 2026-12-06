@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-06-premium-v2",
+  "version": "2026-12-06-premium-v3",
   "delivery": {
     "primary": {
       "width": 3840,
@@ -120,7 +120,31 @@
     "reuse_existing_media": true,
     "no_automatic_clip_render_or_post": true,
     "cta_to_full_documentary": true,
-    "rights_per_platform_required": true
+    "rights_per_platform_required": true,
+    "hook_variants_per_candidate": 3,
+    "hook_styles": [
+      "provocative curiosity",
+      "myth versus evidence",
+      "human stakes"
+    ],
+    "sponsored_ad_variants": true,
+    "hook_in_first_seconds": [
+      1,
+      3
+    ],
+    "truthful_claims": true,
+    "avoid_fabricated_evidence": true,
+    "avoid_misleading_ragebait": true,
+    "clear_payoff": true,
+    "paid_promotion_requires_separate_approval": true,
+    "paid_campaign_test_metrics": [
+      "three-second hold",
+      "completion rate",
+      "click-through rate",
+      "cost per engaged visit",
+      "incremental full-film watch time"
+    ],
+    "platform_paid_ad_review_required": true
   },
   "workflows": {
     "archive_first": true,
