@@ -84,43 +84,8 @@ def ingest(args):
     return 0 if report and all(r["status"] == "initial_decode_passed" for r in report) else 1
 
 def validate_timeline(t):
-    shots = t["shots"]
-    if not shots:
-        raise ValueError("Empty timeline")
-    fresh, experts = set(), set()
-    total, moving = 0.0, 0.0
-    last_reading_end = -1e9
-    for shot in shots:
-        length = float(shot["duration"])
-        start = float(shot.get("start", 0))
-        if not math.isfinite(length) or not math.isfinite(start) or length <= 0 or start < 0:
-            raise ValueError("Invalid shot time")
-        if not shot.get("credit"):
-            raise ValueError("Missing credit: " + shot["source"])
-        kind = shot["kind"]
-        if kind not in ("moving", "interview", "reading", "graphic", "intro"):
-            raise ValueError("Unknown shot kind")
-        if kind == "reading":
-            if total - last_reading_end < 180 - 0.001:
-                raise ValueError("Reading gap must be at least 180 seconds")
-            last_reading_end = total + length
-        if kind in ("moving", "interview"):
-            moving += length
-            if shot.get("fresh"):
-                fresh.add(shot["source"])
-        if kind == "interview":
-            if not shot.get("native_audio"):
-                raise ValueError("Interview must preserve native audio")
-            experts.add(shot["source"])
-        total += length
-    if len(fresh) < max(10, int(t.get("fresh_source_minimum", 10))):
-        raise ValueError(f"Only {len(fresh)} distinct fresh moving sources")
-    if len(experts) < int(t.get("interview_minimum", 3)):
-        raise ValueError(f"Only {len(experts)} distinct interview sources")
-    if moving / total < .8:
-        raise ValueError("Moving-footage target of 80% not met")
-    return dict(seconds=total, fresh_sources=len(fresh), interview_sources=len(experts),
-                moving_fraction=moving/total, editorial_review_required=True)
+    from quality_gate import validate
+    return validate(t)
 
 def render_shot(shot, out, w, h, fps=24):
     source = Path(shot["file"])
@@ -156,13 +121,30 @@ def assemble(args):
     na = probe(narration)
     if not na["audio"] or abs(na["seconds"] - gate["seconds"]) > .25:
         raise ValueError("Narration must be aligned to the final timeline, including interview gaps")
+    cache = dest / ".shot_cache"
+    cache.mkdir(exist_ok=True)
+    engine_hash = hashlib.sha256(Path(__file__).read_bytes()).hexdigest()
     with tempfile.TemporaryDirectory(prefix="aw-render-") as folder:
         folder = Path(folder)
         paths, native_ranges, report = [], [], []
         offset = 0.0
         for i, shot in enumerate(t["shots"]):
-            out = folder / f"{i:05d}.mp4"
-            result = render_shot(shot, out, w, h)
+            from quality_gate import sha256
+            key = hashlib.sha256(json.dumps({"shot":shot,"source_hash":sha256(shot["file"]),"engine":engine_hash,"width":w,"height":h,"fps":24},sort_keys=True).encode()).hexdigest()
+            out = cache / (key + ".mp4")
+            result = None
+            if out.exists():
+                try:
+                    result = probe(out)
+                    if not result["audio"] or abs(result["seconds"] - float(shot["duration"])) > .15 or (result["width"],result["height"]) != (w,h):
+                        result = None
+                except Exception:
+                    result = None
+            if result is None:
+                temp = cache / (key + ".partial.mp4")
+                result = render_shot(shot, temp, w, h)
+                decode(temp)
+                temp.replace(out)
             paths.append(out)
             length = float(shot["duration"])
             report.append(dict(source=shot["source"], credit=shot["credit"], start=offset,
@@ -201,7 +183,8 @@ def export(args):
     dest = ROOT / "exports"
     dest.mkdir(exist_ok=True)
     reports = []
-    for label,w,h in (("4k",3840,2160),("1080p",1920,1080)):
+    resolutions = [("4k",3840,2160)] + ([("1080p",1920,1080)] if args.also_1080p else [])
+    for label,w,h in resolutions:
         output = dest / f"delivery_{label}.mp4"
         vf = f"scale={w}:{h}:force_original_aspect_ratio=decrease:flags=lanczos,pad={w}:{h}:(ow-iw)/2:(oh-ih)/2,setsar=1"
         run("ffmpeg", "-nostdin", "-y", "-v", "error", "-i", source, "-map", "0:v:0", "-map", "0:a:0",
@@ -252,6 +235,7 @@ if __name__ == "__main__":
     e = sub.add_parser("export")
     e.add_argument("master")
     e.add_argument("--expected-seconds", type=float, required=True)
+    e.add_argument("--also-1080p", action="store_true", help="Optional full-length review copy")
     e.set_defaults(fn=export)
     s = sub.add_parser("self-test")
     s.set_defaults(fn=self_test)
