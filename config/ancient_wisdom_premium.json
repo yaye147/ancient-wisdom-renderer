@@ -1,5 +1,5 @@
 {
-  "version": "2026-12-06-premium-v1",
+  "version": "2026-12-06-premium-v2",
   "delivery": {
     "primary": {
       "width": 3840,
@@ -100,7 +100,27 @@
       90
     ],
     "width": 1080,
-    "height": 1920
+    "height": 1920,
+    "platforms": [
+      "Instagram Reels",
+      "Facebook Reels",
+      "TikTok",
+      "YouTube Shorts"
+    ],
+    "plan_during_long_form_edit": true,
+    "candidate_count_min": 5,
+    "candidate_count_target": 8,
+    "provide_timecoded_clip_map": true,
+    "clean_transcript_srt": true,
+    "standalone_hooks_and_payoffs": true,
+    "vertical_reframe_notes": true,
+    "protect_subjects_and_essential_graphics": true,
+    "avoid_baked_landscape_captions_where_possible": true,
+    "clean_voices_and_music_stems": true,
+    "reuse_existing_media": true,
+    "no_automatic_clip_render_or_post": true,
+    "cta_to_full_documentary": true,
+    "rights_per_platform_required": true
   },
   "workflows": {
     "archive_first": true,
