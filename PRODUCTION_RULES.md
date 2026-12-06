@@ -15,3 +15,7 @@ Read config/ancient_wisdom_premium.json as the current machine-readable baseline
 ## Clip-ready long-form edits
 
 Plan at least five (target eight) self-contained 65–90-second passages in each full film, with a clear hook, enough context and a satisfying payoff. Record exact in/out timecodes only after the final audio/edit is locked; include vertical reframe cues, verified transcript/SRT, rights and clean audio stems. Keep important subjects and graphics recoverable in 9:16 without compromising 16:9 composition. Repurpose to Instagram Reels, Facebook Reels, TikTok and YouTube Shorts using existing assets; use a platform-appropriate pointer to the full documentary. Do not bake an intro into each short or add paid footage, render or publish clips automatically without the owner's request and relevant approval.
+
+## Hook and promotion strategy
+
+Give every clip three opening variants: provocative curiosity, myth versus evidence, and human stakes. Establish the hook in the first 1–3 seconds and deliver its promised payoff. Controversy can invite debate but never invent proof, quotes, outrage, or certainty. Religious and historical speculation must be clearly framed. Use truthful short ad variants suitable for paid social review, and explicit CTA to the full film. Any paid campaign requires separate approval of platform, creative, budget and duration; no automatic boosting. Measure initial hold, completion, CTR, cost per engaged visit and full-film watch time where attribution permits.
