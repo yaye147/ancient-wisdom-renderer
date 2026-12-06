@@ -3,6 +3,7 @@ on:
   push:
     paths:
       - worker.py
+      - tests/**
       - .github/workflows/smoke-test.yml
   workflow_dispatch:
 permissions:
@@ -17,5 +18,7 @@ jobs:
         run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
       - name: Check Python syntax
         run: python3 -m py_compile worker.py
+      - name: Test documentary and preview requirements
+        run: python3 -m unittest discover -s tests
       - name: Test synthetic footage and quality gate
         run: python3 worker.py self-test

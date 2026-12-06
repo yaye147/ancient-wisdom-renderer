@@ -83,14 +83,26 @@ def ingest(args):
         save(media / "ingest_report.json", report)
     return 0 if report and all(r["status"] == "initial_decode_passed" for r in report) else 1
 
+AUTHENTIC_KINDS = {"moving", "interview"}
+BODY_KINDS = AUTHENTIC_KINDS | {"reading", "graphic", "animated_photo", "illustration", "ai"}
+NON_BODY_KINDS = {"intro", "ending"}
+TIMING_EPS = 0.001
+INTRO_FRAME_TOLERANCE = 1 / 24 + TIMING_EPS
+
+
 def validate_timeline(t):
+    scope = t.get("scope", "documentary")
+    if scope not in ("documentary", "preview"):
+        raise ValueError("Timeline scope must be documentary or preview")
     shots = t["shots"]
     if not shots:
         raise ValueError("Empty timeline")
     fresh, experts = set(), set()
-    total, moving = 0.0, 0.0
-    last_reading_end = -1e9
-    for shot in shots:
+    total, body, moving = 0.0, 0.0, 0.0
+    intro_at = None
+    ending_seen = False
+    last_reading_end = None
+    for i, shot in enumerate(shots):
         length = float(shot["duration"])
         start = float(shot.get("start", 0))
         if not math.isfinite(length) or not math.isfinite(start) or length <= 0 or start < 0:
@@ -98,29 +110,71 @@ def validate_timeline(t):
         if not shot.get("credit"):
             raise ValueError("Missing credit: " + shot["source"])
         kind = shot["kind"]
-        if kind not in ("moving", "interview", "reading", "graphic", "intro"):
+        if kind not in BODY_KINDS | NON_BODY_KINDS:
             raise ValueError("Unknown shot kind")
+        if kind == "intro":
+            if intro_at is not None:
+                raise ValueError("Channel intro may appear at most once")
+            if abs(length - 45) > INTRO_FRAME_TOLERANCE:
+                raise ValueError("Use the approved 45-second channel intro")
+            if not shot.get("native_audio"):
+                raise ValueError("Channel intro must preserve its approved native audio")
+            intro_at = total
+        elif kind == "ending":
+            if ending_seen or i != len(shots) - 1:
+                raise ValueError("A channel ending must be a single last segment")
+            ending_seen = True
+        else:
+            body += length
         if kind == "reading":
-            if total - last_reading_end < 180 - 0.001:
+            if last_reading_end is not None and total - last_reading_end < 180 - TIMING_EPS:
                 raise ValueError("Reading gap must be at least 180 seconds")
             last_reading_end = total + length
-        if kind in ("moving", "interview"):
+        if kind in AUTHENTIC_KINDS:
             moving += length
             if shot.get("fresh"):
                 fresh.add(shot["source"])
         if kind == "interview":
             if not shot.get("native_audio"):
                 raise ValueError("Interview must preserve native audio")
-            experts.add(shot["source"])
+            experts.add(shot.get("expert_id") or shot["source"])
         total += length
-    if len(fresh) < max(10, int(t.get("fresh_source_minimum", 10))):
-        raise ValueError(f"Only {len(fresh)} distinct fresh moving sources")
-    if len(experts) < int(t.get("interview_minimum", 3)):
-        raise ValueError(f"Only {len(experts)} distinct interview sources")
-    if moving / total < .8:
-        raise ValueError("Moving-footage target of 80% not met")
-    return dict(seconds=total, fresh_sources=len(fresh), interview_sources=len(experts),
-                moving_fraction=moving/total, editorial_review_required=True)
+    if body <= 0:
+        raise ValueError("Timeline has no editorial body")
+    ratio = moving / body
+    mix_met = .70 - 1e-9 <= ratio <= .80 + 1e-9
+    if scope == "preview":
+        if not 60 - TIMING_EPS <= total <= 90 + TIMING_EPS:
+            raise ValueError("Representative preview must run 60–90 seconds")
+    else:
+        if intro_at is None or not 15 - TIMING_EPS <= intro_at <= 30 + TIMING_EPS:
+            raise ValueError("Documentary requires exactly one 45-second intro after a 15–30-second hook")
+        minimum_fresh = max(10, int(t.get("fresh_source_minimum", 10)))
+        if len(fresh) < minimum_fresh:
+            raise ValueError(f"Only {len(fresh)} distinct fresh moving sources; need {minimum_fresh}")
+        minimum_experts = int(t.get("interview_minimum", 2))
+        if not 0 <= minimum_experts <= 4:
+            raise ValueError("Interview minimum must be between zero and four")
+        if len(experts) < minimum_experts:
+            raise ValueError(f"Only {len(experts)} distinct interview sources; need {minimum_experts}")
+        reason = t.get("interview_fallback_reason")
+        if len(experts) < 2 and (not isinstance(reason, str) or not reason.strip()):
+            raise ValueError("Document the licensed interview constraint and sourced narration fallback")
+        if len(experts) > 4:
+            raise ValueError("Documentary should feature at most four professional sources")
+        if not mix_met:
+            raise ValueError(f"Authentic body footage is {ratio:.2%}; required 70–80% (preferred 75%)")
+    return dict(scope=scope, seconds=total, body_seconds=body, authentic_seconds=moving,
+                fresh_sources=len(fresh), interview_sources=len(experts), moving_fraction=ratio,
+                authentic_body_fraction=ratio, authentic_target_fraction=.75, authentic_mix_met=mix_met,
+                mix_enforced=scope == "documentary",
+                editorial_review_required=True)
+
+
+def validate(args):
+    print(json.dumps(validate_timeline(load(args.timeline)), indent=2))
+    return 0
+
 
 def render_shot(shot, out, w, h, fps=24):
     source = Path(shot["file"])
@@ -150,6 +204,7 @@ def assemble(args):
     t = load(args.timeline)
     gate = validate_timeline(t)
     w, h = (3840, 2160) if args.resolution == "4k" else (1920, 1080)
+    prefix = "preview_workprint" if gate["scope"] == "preview" else "workprint"
     dest = ROOT / "exports"
     dest.mkdir(exist_ok=True)
     narration = Path(t["narration"])
@@ -180,7 +235,7 @@ def assemble(args):
             expr = "+".join(f"between(t,{a:.6f},{b:.6f})" for a,b in native_ranges)
             af += f",volume=0:enable='{expr}'"
         af += "[vo];[0:a][vo]amix=inputs=2:duration=first:normalize=0,alimiter=limit=0.95[a]"
-        output = dest / f"workprint_{args.resolution}.mp4"
+        output = dest / f"{prefix}_{args.resolution}.mp4"
         run("ffmpeg", "-nostdin", "-y", "-v", "error", "-i", joined, "-i", narration,
             "-filter_complex", af, "-map", "0:v:0", "-map", "[a]", "-c:v", "copy",
             "-c:a", "aac", "-b:a", "256k", "-movflags", "+faststart", output)
@@ -188,7 +243,7 @@ def assemble(args):
     if abs(final["seconds"] - gate["seconds"]) > 1:
         raise ValueError("Final timeline duration mismatch")
     decode(output)
-    save(dest / "workprint_report.json", dict(gate=gate, output=final, shots=report,
+    save(dest / f"{prefix}_report.json", dict(gate=gate, output=final, shots=report,
          status="workprint_requires_full_editorial_review"))
     print(output)
     return 0
@@ -245,6 +300,9 @@ if __name__ == "__main__":
     i.add_argument("manifest")
     i.add_argument("--ids", nargs="*")
     i.set_defaults(fn=ingest)
+    v = sub.add_parser("validate", help="Check the timeline without fetching or rendering media")
+    v.add_argument("timeline")
+    v.set_defaults(fn=validate)
     a = sub.add_parser("assemble")
     a.add_argument("timeline")
     a.add_argument("--resolution", choices=["1080p","4k"], default="4k")

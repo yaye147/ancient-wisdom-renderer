@@ -1,27 +1,33 @@
 {
-  "title": "Example only — replace with inspected footage",
-  "fresh_source_minimum": 10,
+  "title": "75-second preview example only",
+  "scope": "preview",
   "shots": [
     {
       "source": "example-01",
       "file": "private/example.mp4",
       "start": 0,
-      "duration": 5,
+      "duration": 45,
       "kind": "moving",
       "fresh": true,
       "credit": "Verified creator / license"
     },
     {
       "source": "interview-01",
+      "expert_id": "example-speaker",
       "file": "private/interview.mp4",
       "start": 12,
       "duration": 15,
       "kind": "interview",
-      "fresh": false,
       "credit": "Speaker, rights-cleared original recording",
       "native_audio": true
+    },
+    {
+      "source": "animated-map",
+      "file": "private/map.mp4",
+      "duration": 15,
+      "kind": "graphic",
+      "credit": "Original animated map with credited data"
     }
   ],
-  "narration": "private/narration.mp3",
-  "reading_gap_seconds": 180
+  "narration": "private/narration.mp3"
 }
