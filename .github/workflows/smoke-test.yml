@@ -1,0 +1,21 @@
+name: Renderer smoke test
+on:
+  push:
+    paths:
+      - worker.py
+      - .github/workflows/smoke-test.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install FFmpeg
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+      - name: Check Python syntax
+        run: python3 -m py_compile worker.py
+      - name: Test synthetic footage and quality gate
+        run: python3 worker.py self-test
