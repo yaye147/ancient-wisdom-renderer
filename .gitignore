@@ -1,0 +1,11 @@
+private/
+media/
+exports/
+*.mp4
+*.webm
+*.mp3
+*.wav
+*.part
+.env
+.env.*
+__pycache__/
