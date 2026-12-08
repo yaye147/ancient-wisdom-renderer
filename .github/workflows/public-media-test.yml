@@ -1,0 +1,26 @@
+name: Public media download test
+on:
+  push:
+    branches: [public-media-test-dec08]
+permissions:
+  contents: read
+jobs:
+  acquire:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Fetch public assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p assets
+          curl -fL --max-time 45 --retry 1 -A 'DocumentaryMediaResearch/1.0 (public licensed media test)' 'https://upload.wikimedia.org/wikipedia/commons/c/c1/Wild_Western_Lowland_gorilla_and_his_family_foraging_for_figs.webm' -o assets/gorilla.webm
+          curl -fL --max-time 45 --retry 1 -A 'DocumentaryMediaResearch/1.0 (public licensed media test)' 'https://upload.wikimedia.org/wikipedia/commons/2/2f/Drosophila_Melanogaster_brain_cell_division.webm' -o assets/cells.webm
+          curl -fL --max-time 45 --retry 1 -A 'DocumentaryMediaResearch/1.0 (public licensed media test)' 'https://upload.wikimedia.org/wikipedia/commons/8/8e/GizaPyramids.jpg' -o assets/giza.jpg
+          curl -fL --max-time 45 --retry 1 -A 'DocumentaryMediaResearch/1.0 (public licensed media test)' 'https://upload.wikimedia.org/wikipedia/commons/b/bd/Holst%2C_The_Planets%2C_Op._32_-_I._Mars%2C_the_Bringer_of_War.ogg' -o assets/orchestra.ogg
+          file assets/*
+      - uses: actions/upload-artifact@v4
+        with:
+          name: public-media-assets
+          path: assets/
+          retention-days: 1
